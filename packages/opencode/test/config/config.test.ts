@@ -1734,6 +1734,30 @@ describe("getPluginName", () => {
     expect(Config.getPluginName("file:///some/path/my-plugin.js")).toBe("my-plugin")
   })
 
+  test("extracts package name from file:// URL in node_modules", () => {
+    // Regular package in node_modules
+    expect(Config.getPluginName("file:///path/to/node_modules/oh-my-opencode/dist/index.js")).toBe(
+      "oh-my-opencode",
+    )
+    expect(Config.getPluginName("file:///path/to/node_modules/oh-my-opencode/index.js")).toBe(
+      "oh-my-opencode",
+    )
+    expect(Config.getPluginName("file:///home/user/project/node_modules/some-plugin/lib/index.js")).toBe(
+      "some-plugin",
+    )
+  })
+
+  test("extracts package name from scoped package in node_modules", () => {
+    // Scoped package in node_modules
+    expect(Config.getPluginName("file:///path/to/node_modules/@scope/pkg/index.js")).toBe("@scope/pkg")
+    expect(Config.getPluginName("file:///path/to/node_modules/@opencode-ai/plugin/dist/index.js")).toBe(
+      "@opencode-ai/plugin",
+    )
+    expect(Config.getPluginName("file:///home/user/project/node_modules/@company/pkg/lib/index.ts")).toBe(
+      "@company/pkg",
+    )
+  })
+
   test("extracts name from npm package with version", () => {
     expect(Config.getPluginName("oh-my-opencode@2.4.3")).toBe("oh-my-opencode")
     expect(Config.getPluginName("some-plugin@1.0.0")).toBe("some-plugin")
